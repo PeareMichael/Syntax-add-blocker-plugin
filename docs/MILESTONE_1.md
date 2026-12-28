@@ -52,6 +52,12 @@ These are product-quality goals, not claims that the current host SDK already su
 3. **Advanced protection:** cosmetic filtering and additional threat categories only when supported by separate reviewed host capabilities and measurable performance.
 4. **Optional enhancements:** user-managed custom lists and import/export, only after validation and security boundaries are established.
 
+## Additional safeguards
+
+The design must also cover privacy-by-default operation, transparent filter-list provenance/licensing, staged updates and last-known-good recovery, local breakage recovery, malicious-list rejection, and accessible user controls. Further requirements include least privilege, explainable decisions, measurable performance budgets, deterministic/versioned rules, dependency and supply-chain hygiene, no undisclosed data sharing or monetisation, clear compatibility/limitations, and evidence-based product claims. These are design requirements, not implemented features.
+
+The full phased completion plan and the first host-independent test deliverable are defined in [COMPLETION_ROADMAP.md](COMPLETION_ROADMAP.md).
+
 ## Acceptance criteria
 
 - [ ] Imported SDK, manifest, and capability contracts audited and cited in the design.
