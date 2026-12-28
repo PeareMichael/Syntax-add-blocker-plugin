@@ -1,14 +1,31 @@
 # SYNTAX Ad Blocker Plugin
 
-Standalone, independently managed SYNTAX plugin. This repository is based on the reusable SYNTAX Plugin Foundation; it does not modify the SYNTAX host application.
+A standalone, independently managed external plugin for SYNTAX. It is not built into the SYNTAX host application and is maintained in this repository.
 
-## Status
+## Foundation
 
-Foundation import in progress. The plugin implementation, permissions, filtering engine, and host compatibility must be reviewed and tested before this plugin is considered installable.
+This repository reuses the general-purpose SYNTAX Plugin Foundation SDK, manifest schema, package tooling, starter template, and security documentation. The source snapshot used is:
 
-## Safety and scope
+- Repository: `PeareMichael/Syntax-plugin-foundation`
+- Source tree: `6e538ba529c82d43329ad592287beb252ab02a0e`
 
-- External plugin, not a built-in SYNTAX feature.
-- Host-controlled permissions only; no assumed access to page DOM, network, cookies, or browser internals.
-- No Universal Diagnostics implementation is included.
-- Host compatibility is not implied by copying SDK or schema files.
+Universal Diagnostics code and diagnostics-specific documents/tests are intentionally excluded.
+
+## Current status
+
+**Foundation scaffold imported; Ad Blocker functionality is not implemented or installable yet.** The copied contract/tooling is a draft development foundation, not proof of compatibility with the current SYNTAX host.
+
+## Host capability boundary
+
+The foundation capability catalogue explicitly excludes page-DOM access and network interception. Therefore this plugin must not claim to block page elements, requests, trackers, or ads until SYNTAX provides and verifies a narrow, user-controlled host API for that purpose. It must not attempt to bypass the host sandbox or permissions.
+
+## Local development
+
+Install dependencies, then run:
+
+```sh
+npm install
+npm test
+```
+
+Package creation and inspection are local tooling checks only. They do not establish publisher trust, host installation eligibility, or runtime execution.

@@ -1,0 +1,16 @@
+{
+  "name": "syntax-ad-blocker-plugin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:sdk": "node --test packages/sdk/test/*.test.js",
+    "typecheck:sdk": "tsc --noEmit -p tsconfig.sdk.json",
+    "test": "npm run typecheck:sdk && npm run test:sdk && npm run smoke:starter && npm run smoke:package",
+    "smoke:starter": "node tools/smoke-starter.mjs",
+    "smoke:package": "node tools/smoke-package.mjs"
+  },
+  "workspaces": ["packages/sdk"],
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}
