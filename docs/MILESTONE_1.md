@@ -73,7 +73,7 @@ Host-dependent filtering implementation cannot begin until the owner explicitly 
 
 ## Contract audit record
 
-The repository-level SDK, manifest schema, lifecycle, packaging-script, and updater-surface findings are recorded in [MILESTONE_1_CONTRACT_AUDIT.md](MILESTONE_1_CONTRACT_AUDIT.md). The authoritative host capability catalogue and semantic host contract remain an external verification gate; no host integration is authorised.
+The repository-level SDK, manifest schema, lifecycle, packaging-script, and updater-surface findings are recorded in [MILESTONE_1_CONTRACT_AUDIT.md](MILESTONE_1_CONTRACT_AUDIT.md). The read-only host contract review confirmed that the current host documents are drafts and do not define filtering. The narrow [host filtering API proposal](HOST_FILTERING_API_PROPOSAL.md) is prepared for owner review; no host integration is authorised.
 
 ## Current verified baseline
 
