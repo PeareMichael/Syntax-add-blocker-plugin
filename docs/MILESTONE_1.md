@@ -2,7 +2,7 @@
 
 **Name:** Foundation and Filtering Design  
 **Tracking issue:** https://github.com/PeareMichael/Syntax-add-blocker-plugin/issues/1  
-**Status:** Not started  
+**Status:** In progress — contract and tooling audits documented; owner approval gates remain  
 **Repository:** `PeareMichael/Syntax-add-blocker-plugin` (`main`)
 
 ## Objective
@@ -73,7 +73,7 @@ Host-dependent filtering implementation cannot begin until the owner explicitly 
 
 ## Contract audit record
 
-The repository-level SDK, manifest schema, lifecycle, packaging-script, and updater-surface findings are recorded in [MILESTONE_1_CONTRACT_AUDIT.md](MILESTONE_1_CONTRACT_AUDIT.md). The detailed CLI, packaging, fixtures and validator dependency audit is recorded in [MILESTONE_1_PACKAGING_TOOLING_AUDIT.md](MILESTONE_1_PACKAGING_TOOLING_AUDIT.md); the current package workflow is not runnable because required contract assets and helper modules are missing. The read-only host contract review confirmed that the current host documents are drafts and do not define filtering. The narrow [host filtering API proposal](HOST_FILTERING_API_PROPOSAL.md) is prepared for owner review; no host integration is authorised.
+The repository-level SDK, manifest schema, lifecycle, packaging-script, and updater-surface findings are recorded in [MILESTONE_1_CONTRACT_AUDIT.md](MILESTONE_1_CONTRACT_AUDIT.md). The detailed CLI, packaging, fixtures and validator dependency audit is recorded in [MILESTONE_1_PACKAGING_TOOLING_AUDIT.md](MILESTONE_1_PACKAGING_TOOLING_AUDIT.md); the current package workflow is not runnable because required contract assets and helper modules are missing. The read-only host contract review confirmed that the current host documents are drafts and do not define filtering. The narrow [host filtering API proposal](HOST_FILTERING_API_PROPOSAL.md) is prepared for owner review; no host integration is authorised. The diagnostics-free [Ad Blocker-owned validation design](AD_BLOCKER_CONTRACT_VALIDATION_DESIGN.md) records a safe validator boundary without selecting an unaccepted host contract snapshot.
 
 ## Current verified baseline
 
