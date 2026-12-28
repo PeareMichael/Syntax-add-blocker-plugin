@@ -71,6 +71,10 @@ The full phased completion plan and the first host-independent test deliverable 
 
 Host-dependent filtering implementation cannot begin until the owner explicitly approves the proposed host API and the host contract exposes the approved capability.
 
+## Contract audit record
+
+The repository-level SDK, manifest schema, lifecycle, packaging-script, and updater-surface findings are recorded in [MILESTONE_1_CONTRACT_AUDIT.md](MILESTONE_1_CONTRACT_AUDIT.md). The authoritative host capability catalogue and semantic host contract remain an external verification gate; no host integration is authorised.
+
 ## Current verified baseline
 
 - Foundation import commit: `f6993e602a70404d677d02ad00384006e300d3c8`.
