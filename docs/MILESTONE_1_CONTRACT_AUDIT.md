@@ -1,0 +1,210 @@
+# Milestone 1 — Contract audit and evidence-backed design
+
+**Repository:** `PeareMichael/Syntax-add-blocker-plugin`  
+**Branch:** `main`  
+**Status:** Audit findings recorded; host integration remains blocked pending an approved capability.  
+**Scope:** This document covers only the standalone Ad Blocker plugin. It does not authorise or describe changes to the SYNTAX host repository. Universal Diagnostics and diagnostics-specific functionality are excluded.
+
+## 1. Audit method and evidence boundary
+
+The audit reads the imported SDK implementation and declarations, the imported manifest schema, the repository package configuration, and the current Ad Blocker scope/roadmap documents. A file that is referenced by a schema but is not present in this repository is treated as an unresolved external dependency, not as verified contract evidence.
+
+Primary evidence:
+
+- [`packages/sdk/src/index.d.ts`](../packages/sdk/src/index.d.ts) — public TypeScript contract.
+- [`packages/sdk/src/index.js`](../packages/sdk/src/index.js) — runtime allowlists, protocol validation, limits, lifecycle and methods.
+- [`packages/sdk/package.json`](../packages/sdk/package.json) — SDK package entry points.
+- [`schemas/plugin-manifest.schema.json`](../schemas/plugin-manifest.schema.json) — structural manifest schema.
+- [`package.json`](../package.json) and [`tsconfig.sdk.json`](../tsconfig.sdk.json) — currently wired scripts/workspaces and SDK typecheck scope.
+- [`docs/AD_BLOCKER_SCOPE.md`](AD_BLOCKER_SCOPE.md) and [`docs/MILESTONE_1.md`](MILESTONE_1.md) — existing scope and approval gates.
+
+The manifest schema refers to `docs/contracts/PLUGIN_HOST_CONTRACT.md` in the SYNTAX host repository for semantic archive checks. That host contract is not present in this standalone repository, and this audit does not modify or assume its contents.
+
+## 2. SDK and capability audit
+
+### 2.1 Protocol and methods actually exposed
+
+The SDK declares protocol `syntax.plugin/1`. The public client exposes:
+
+- `presentPanel(...)` through `ui.panel.present`.
+- `getStorage(...)`, `putStorage(...)`, and `deleteStorage(...)` through `storage.private`.
+- `getHealthSummary()` through `health.summary.read`.
+- Lifecycle subscription and disposal.
+
+The declarations and runtime also contain a diagnostics-report capability/method. It is explicitly outside this plugin's scope and must not be used or copied into the Ad Blocker implementation.
+
+The runtime's capability allowlist is exact and version-pinned at v1:
+
+- `ui.panel.present` — version 1.
+- `storage.private` — version 1.
+- `health.summary.read` — version 1.
+- `diagnostics.report.present` — version 1 (excluded from this project).
+
+There is no declared `page-dom`, request interception, network filtering, browser scripting, tab access, cookie access, history access, or content-script capability in the SDK's capability union or runtime capability map. This is direct evidence that the imported SDK cannot authorise those operations. It is not a substitute for a fresh audit of the host's current capability catalogue; that host-owned catalogue must be reviewed before any integration proposal is finalised.
+
+### 2.2 Transport and safety behaviour
+
+The SDK expects a host-controlled `PluginTransport` with `send(message)` and `subscribe(listener)`. The SDK itself does not create or own a host transport. Its source comments explicitly describe mapping the proposal to the actual host-controlled transport before integration.
+
+Observed SDK limits include:
+
+- 16 outstanding requests per client.
+- 64 queued inbound messages during re-entrant delivery.
+- 64 lifecycle listeners.
+- 64 KiB maximum inbound message size.
+- 2,048 inbound message nodes and depth 20.
+- Private storage values are strict JSON, limited to 16 KiB serialized UTF-8, nesting depth 16, and at most 256 members/items at each object/array level.
+- Storage keys are 1–128 lowercase ASCII characters matching the SDK's key pattern.
+- Panel titles are at most 80 characters; panel bodies at most 8,192 characters.
+
+The runtime validates response shapes, capability grants, protocol versions, and lifecycle events. Permission revocation removes the grant and rejects affected pending requests. Session stop/disposal closes the client and rejects pending work. These are SDK-client guarantees only; they do not establish host-side enforcement or browser filtering.
+
+## 3. Manifest schema audit
+
+The imported `schemas/plugin-manifest.schema.json` is titled “SYNTAX Plugin Manifest v1” and identifies the archive format as `syntax-plugin-zip/1`. It is a structural JSON Schema, not a complete package validator.
+
+Required top-level fields are:
+
+- `manifestVersion` (constant 1)
+- `id`, `version`, `name`, `description`
+- `publisher` with `id` and `displayName`
+- `entry`
+- `runtime` (fixed to `syntax-js-sandbox`, version `1`)
+- `hostApi` with `minimum` and `maximumExclusive`
+- `requestedCapabilities`
+- `dependencies`
+- `files`
+- `dataSchemaVersion`
+
+Structural bounds include at most 16 requested capabilities, no declared dependencies (`maxItems: 0`), 1–61 file inventory entries, a maximum declared file size of 5,242,880 bytes per entry, and SHA-256 strings for inventory entries. The schema disallows unknown object properties.
+
+The schema description explicitly delegates semantic checks to the host contract, including strict UTF-8 and duplicate-key handling, SemVer range ordering, identifier equality, capability uniqueness, canonical paths, exact inventory and archive checks. Because that semantic contract and a verified packager are not available here, schema validity alone must not be reported as package validity or installability.
+
+### Ad Blocker manifest posture
+
+No manifest is being created in this audit. When a manifest is later prepared, it must request only capabilities that are both present in the verified host contract and strictly necessary. At present, neither `page-dom` nor network filtering is an SDK capability, so adding either string to `requestedCapabilities` would not make the feature available and must not be done as a workaround.
+
+## 4. Lifecycle and updater audit
+
+The SDK accepts these lifecycle events:
+
+- `lifecycle.start`: host API version, plugin version, granted capability IDs/versions, and session context.
+- `lifecycle.stop`: enumerated stop reason, including disable, permission revocation, host shutdown, update, uninstall, runtime failure, or resource limit.
+- `lifecycle.permission_changed`: capability ID/version and grant state.
+- `lifecycle.host_state_changed`: ready/degraded/offline/recovering.
+- `lifecycle.update_pending`: target version.
+
+The SDK has no public method to check for, download, verify, stage, activate, roll back, or install an update. `lifecycle.update_pending` is a notification event only; it is not an updater API or proof of update integrity. No updater contract, signing trust root, list-download API, or rollback mechanism is established by the inspected SDK files.
+
+**Consequence:** filter-list updates and plugin self-updates cannot be implemented by assuming this lifecycle event provides those capabilities. A future list-update design must remain host-independent/local until a reviewed network/update contract exists. Plugin package update behaviour remains subject to the actual host contract and explicit owner review.
+
+## 5. Packaging audit
+
+The root `package.json` currently wires only:
+
+- `npm run typecheck:sdk`
+- `npm run test:sdk`
+- `npm test`, which runs those two checks.
+
+The only declared npm workspace is `packages/sdk`. The SDK package exposes `src/index.js` and `src/index.d.ts`, and its package file allowlist is `src`. The repository's README notes that broader CLI/package-tool source is incomplete/not fully wired; the root scripts do not provide a verified package-build, archive-inspection, signature, or installation workflow.
+
+**Consequence:** no package creation, package verification, publisher trust, host compatibility, or installability claim is justified by the current scripts. The missing semantic host contract and complete pinned packaging/fixture workflow are blockers to package acceptance.
+
+## 6. Evidence-backed architecture proposal
+
+The eventual implementation should be separated into four layers:
+
+1. **Pure rule core:** deterministic data-only parser, validator, normaliser, and matcher. No browser APIs, host transport, network calls, filesystem access, or dynamic code execution.
+2. **Policy/configuration:** explicit enable state, category preferences, and site allowlist. Store only small settings through the documented private-storage API if host-side storage semantics are confirmed. Do not store browsing history or page contents.
+3. **Presentation:** use only the documented panel presentation capability for concise status/explanations if and when the host UI contract confirms it. Do not assume it provides a persistent settings screen or interactive controls.
+4. **Host adapter:** not implemented. It may be designed only against a separately reviewed and approved host-owned filtering contract. It must not emulate interception through unsupported APIs.
+
+The pure core must remain independently testable and must not import the host adapter. This enables the first test deliverable without claiming real traffic filtering.
+
+## 7. Proposed rule format and deterministic semantics
+
+This is a proposed host-independent test format for the later isolated rule-engine milestone. It is not a host API, permission request, or production filter-list compatibility promise.
+
+### 7.1 Data-only v1 shape
+
+A rule set has a `schemaVersion: 1` and a bounded array of rules. Each rule contains:
+
+- `id`: stable, unique ASCII identifier.
+- `action`: `block` or `allow`.
+- `category`: initially `ads` or `trackers`.
+- `domains`: one or more canonical hostnames.
+- `resourceTypes`: a finite enum supplied by synthetic test inputs (for example `document`, `script`, `image`, `stylesheet`, `font`, `media`, `xhr`, `other`).
+
+The test request descriptor contains only a normalised hostname, resource type, and a boolean third-party classification. It contains no page body, cookies, user identity, or browsing-history record. URL parsing/normalisation must be specified and tested before accepting any external list.
+
+No executable expressions, JavaScript, arbitrary regular expressions, wildcard URL patterns, path scripts, or remote rule evaluation are allowed in v1. Domain matching uses exact host equality or a dot-boundary subdomain match; string suffix tricks such as matching `notexample.com` for `example.com` are invalid.
+
+### 7.2 Precedence and result
+
+For the pure-engine proof:
+
+1. If the synthetic request's site is explicitly allowlisted, return `allow`.
+2. Otherwise evaluate only validated rules matching hostname, resource type, and any declared third-party condition.
+3. A matching explicit `allow` rule overrides matching `block` rules.
+4. If no allow rule matches and one or more block rules match, return `block`.
+5. If nothing matches, return `no_match` (the host adapter, if ever approved, must define how that maps to host behaviour).
+
+For stable explanations, return the selected action, category, rule ID, and reason code. If multiple same-action rules match, select a stable winner by a documented ordering (category priority, then rule ID lexical order); tests must assert the ordering. Identical input and ruleset versions must always produce identical output.
+
+Malformed, unknown-version, duplicate-ID, unsupported, oversized, or over-complex input must be rejected before evaluation. The engine must never partially execute data as code.
+
+## 8. Privacy, threat model, and fail-safe design
+
+### Privacy defaults
+
+- All rule parsing and matching is local and deterministic.
+- No telemetry, remote reporting, browsing-history collection, page-content collection, cookie access, or hidden network requests.
+- Do not persist full request URLs or per-site browsing logs.
+- Explanations expose only the minimum local rule/category information needed to help the user understand a decision.
+- Any future list retrieval requires a separately reviewed network/update contract, attributable sources, and explicit privacy/security review.
+
+### Threats and mitigations
+
+| Threat | Required mitigation |
+|---|---|
+| Malicious or malformed filter list | Strict data-only parser, schema/version checks, duplicate rejection, bounded input, adversarial fixtures. |
+| Pathological matching cost | No arbitrary regex in v1; bounded rule count and domain/resource matching; worst-case benchmarks. |
+| Corrupt or rolled-back list update | No activation until validated; retain last-known-good snapshot once a trusted update mechanism exists. |
+| False positives/site breakage | Explicit allow rules, user allowlist, local explanation, pause/undo controls once host UI supports them. |
+| Capability escalation | Request no unsupported capabilities; host-owned adapter remains gated by explicit approval. |
+| Privacy leakage | No URL/history logging, telemetry, page-content collection, or remote evaluation by default. |
+| Host/session failure | Pure core returns a deterministic result; adapter must fail open on timeout, invalid state, or uncertain evaluation. |
+| Supply-chain compromise | Minimise/pin dependencies, review licences, verify integrity metadata, and document provenance. |
+
+### Fail-open boundary
+
+The pure engine reports its decision; it does not control browser behaviour. If a future approved host adapter cannot obtain a valid decision within its budget, receives malformed input, or loses its session/permission, it must not disrupt browsing. The exact host-level fail-open behaviour requires host-contract review and tests before implementation.
+
+## 9. Provisional performance budgets for the pure proof
+
+These are proposed engineering targets, not measured results or host guarantees. They must be measured and adjusted with recorded hardware/runtime details during the isolated engine milestone:
+
+- Maximum test ruleset: 10,000 rules.
+- Maximum encoded ruleset input: 1 MiB.
+- Maximum individual domain token: 253 ASCII characters.
+- No unbounded regex or recursive user-controlled evaluation.
+- Target p95 pure match latency: at most 5 ms for the 10,000-rule benchmark fixture.
+- Target incremental engine memory: at most 16 MiB for the benchmark fixture.
+- Parsing/validation must complete within a bounded test deadline; timeout is a failed validation, never permission to activate a partial ruleset.
+
+These targets do not override the manifest's separate archive/file-size limits or the SDK's inbound message/storage limits.
+
+## 10. Milestone 1 blockers and next actions
+
+1. Obtain/read the current host-owned capability catalogue and semantic plugin host contract as authoritative evidence. The imported SDK allowlist is not a replacement for these host documents.
+2. Confirm whether the host exposes any approved request-filtering or page-element-filtering API. The imported SDK does not.
+3. If no suitable capability exists, prepare a narrowly scoped host API proposal for owner review only. Do not edit the host repository.
+4. Locate and audit the complete pinned packaging/CLI contract and fixtures before claiming package validation.
+5. Keep updater/list-download work blocked until a trustworthy host/network/update contract is documented.
+6. After Milestone 1 design review, proceed to the host-independent rule-engine proof and its automated tests. Do not begin host integration without explicit approval.
+
+## 11. Test and verification status
+
+No source code or runtime behaviour was changed by this document. No test command was executed as part of this documentation-only audit. The configured `npm test` command is known from `package.json`, but its result remains unverified in this turn.
+
+This audit is evidence of repository contents only. It is not evidence of a working blocker, package validity, host API availability, installability, or browser-level filtering.
