@@ -135,7 +135,7 @@ A rule set has a `schemaVersion: 1` and a bounded array of rules. Each rule cont
 - `domains`: one or more canonical hostnames.
 - `resourceTypes`: a finite enum supplied by synthetic test inputs (for example `document`, `script`, `image`, `stylesheet`, `font`, `media`, `xhr`, `other`).
 
-The test request descriptor contains only a normalised hostname, resource type, and a boolean third-party classification. It contains no page body, cookies, user identity, or browsing-history record. URL parsing/normalisation must be specified and tested before accepting any external list.
+The synthetic test request descriptor contains a normalised destination hostname, a normalised top-level site hostname, a finite resource type, and a boolean third-party classification. The top-level site hostname is required to evaluate the user-owned site allowlist without retaining a full URL or browsing history. Both hostnames must be canonicalised by a separately specified and tested routine (including IDNs, trailing dots, case folding, IP literals, localhost and invalid input) before rules are evaluated. The descriptor contains no page body, cookies, user identity, path, query, fragment, or browsing-history record. The pure-engine proof uses synthetic descriptors only; it does not establish that the current host can supply these fields.
 
 No executable expressions, JavaScript, arbitrary regular expressions, wildcard URL patterns, path scripts, or remote rule evaluation are allowed in v1. Domain matching uses exact host equality or a dot-boundary subdomain match; string suffix tricks such as matching `notexample.com` for `example.com` are invalid.
 
@@ -143,13 +143,13 @@ No executable expressions, JavaScript, arbitrary regular expressions, wildcard U
 
 For the pure-engine proof:
 
-1. If the synthetic request's site is explicitly allowlisted, return `allow`.
+1. If the synthetic request's `topLevelSiteHostname` matches the user's explicit site allowlist (exact host or dot-boundary subdomain), return `allow` before evaluating filter rules. This allowlist is distinct from a rule-level `allow` action.
 2. Otherwise evaluate only validated rules matching hostname, resource type, and any declared third-party condition.
 3. A matching explicit `allow` rule overrides matching `block` rules.
 4. If no allow rule matches and one or more block rules match, return `block`.
 5. If nothing matches, return `no_match` (the host adapter, if ever approved, must define how that maps to host behaviour).
 
-For stable explanations, return the selected action, category, rule ID, and reason code. If multiple same-action rules match, select a stable winner by a documented ordering (category priority, then rule ID lexical order); tests must assert the ordering. Identical input and ruleset versions must always produce identical output.
+For stable explanations, return the selected action, category, rule ID, and reason code. A user-allowlist result uses a dedicated reason code and no filter-rule ID. A rule-level `allow` overrides matching `block` rules; a user-allowlisted site takes precedence over all plugin rules. If multiple same-action rules match, select a stable winner by a documented ordering (category priority, then rule ID lexical order); tests must assert the ordering. Identical input and ruleset versions must always produce identical output.
 
 Malformed, unknown-version, duplicate-ID, unsupported, oversized, or over-complex input must be rejected before evaluation. The engine must never partially execute data as code.
 
