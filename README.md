@@ -4,7 +4,7 @@ A standalone, independently managed external plugin for SYNTAX. It is not built 
 
 ## Foundation
 
-This repository reuses the general-purpose SYNTAX Plugin Foundation SDK, manifest schema, package tooling, starter template, and security documentation. The source snapshot used is:
+This repository reuses the general-purpose SYNTAX Plugin Foundation SDK, manifest schema, package tooling, starter template, and selected security documentation. The source snapshot used is:
 
 - Repository: `PeareMichael/Syntax-plugin-foundation`
 - Source tree: `6e538ba529c82d43329ad592287beb252ab02a0e`
@@ -13,7 +13,7 @@ Universal Diagnostics code and diagnostics-specific documents/tests are intentio
 
 ## Current status
 
-**Foundation scaffold imported; Ad Blocker functionality is not implemented or installable yet.** The copied contract/tooling is a draft development foundation, not proof of compatibility with the current SYNTAX host.
+**Foundation scaffold imported; Ad Blocker functionality is not implemented or installable yet.** The SDK source and focused SDK test suite are imported. The broader CLI/package tools are present as source, but their complete pinned-contract/fixture support has not yet been imported or wired into this repository. Do not treat package creation as verified.
 
 ## Host capability boundary
 
@@ -21,11 +21,11 @@ The foundation capability catalogue explicitly excludes page-DOM access and netw
 
 ## Local development
 
-Install dependencies, then run:
+Install dependencies, then run the focused SDK checks:
 
 ```sh
 npm install
 npm test
 ```
 
-Package creation and inspection are local tooling checks only. They do not establish publisher trust, host installation eligibility, or runtime execution.
+These checks cover the SDK type declarations and SDK unit tests only. They do not establish publisher trust, host installation eligibility, or runtime execution.
