@@ -13,7 +13,7 @@ Universal Diagnostics code and diagnostics-specific documents/tests are intentio
 
 ## Current status
 
-**Foundation scaffold imported; Ad Blocker functionality is not implemented or installable yet.** The SDK source and focused SDK test suite are imported. The broader CLI/package tools are present as source, but their complete pinned-contract/fixture support has not yet been imported or wired into this repository. Do not treat package creation as verified.
+**Foundation scaffold imported; Ad Blocker functionality is not implemented or installable yet.** The SDK source and focused SDK test suite are imported. The broader CLI/package tools are present as source, but their complete pinned-contract/fixture support has not yet been imported or wired into this repository. The [packaging/tooling audit](docs/MILESTONE_1_PACKAGING_TOOLING_AUDIT.md) records the missing dependencies; the [Ad Blocker-owned validation design](docs/AD_BLOCKER_CONTRACT_VALIDATION_DESIGN.md) describes a diagnostics-free repair path that remains gated on owner selection of an immutable host contract snapshot. Do not treat package creation as verified.
 
 ## Host capability boundary
 
