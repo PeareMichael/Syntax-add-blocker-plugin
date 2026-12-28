@@ -196,12 +196,12 @@ These targets do not override the manifest's separate archive/file-size limits o
 
 ## 10. Milestone 1 blockers and next actions
 
-1. Obtain/read the current host-owned capability catalogue and semantic plugin host contract as authoritative evidence. The imported SDK allowlist is not a replacement for these host documents.
-2. Confirm whether the host exposes any approved request-filtering or page-element-filtering API. The imported SDK does not.
-3. A narrowly scoped proposal is now recorded in [HOST_FILTERING_API_PROPOSAL.md](HOST_FILTERING_API_PROPOSAL.md) for owner review only. It does not edit or authorise changes to the host repository.
-4. Locate and audit the complete pinned packaging/CLI contract and fixtures before claiming package validation.
-5. Keep updater/list-download work blocked until a trustworthy host/network/update contract is documented.
-6. After Milestone 1 design review, proceed to the host-independent rule-engine proof and its automated tests. Do not begin host integration without explicit approval.
+1. The current host-owned capability catalogue, host contract, protocol and package specification have been read from `PeareMichael/Syntax` in read-only mode. They are draft documents pending owner acceptance, threat review and Android runtime proof.
+2. The host draft defines no request-filtering or page-element-filtering capability. No host API is currently available for this plugin.
+3. The narrow request-filtering proposal is recorded in [HOST_FILTERING_API_PROPOSAL.md](HOST_FILTERING_API_PROPOSAL.md). It is awaiting explicit owner review; do not edit the host repository or implement an adapter.
+4. Resolve the copied manifest-schema drift (61 versus 200 file entries) only after the owner selects/accepts the contract snapshot. Audit any remaining package CLI source and fixtures before claiming package validation.
+5. Keep plugin self-update and remote filter-list download blocked; the SDK event is notification-only and the host updater remains a draft specification, not verified runtime functionality.
+6. After the design and host proposal are reviewed, proceed with the host-independent rule-engine proof and automated tests. Do not begin host integration without explicit approval.
 
 ## 11. Test and verification status
 
