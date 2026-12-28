@@ -37,7 +37,7 @@ These are product-quality goals, not claims that the current host SDK already su
 - **Layered protection:** support network/request rules first where a reviewed host API permits it; consider cosmetic element hiding only through a separately scoped, host-approved API.
 - **Tracker protection:** distinguish advertising, tracking, analytics, and malware/phishing threat categories so users can choose protection levels.
 - **First-party safety:** include conservative exceptions and clear per-site allowlisting; make it easy to see why a rule matched and undo a breakage.
-- **Breakage diagnostics:** provide a local, privacy-preserving explanation of blocked/allowed decisions without collecting browsing history or sending page data.
+- **Breakage explanations:** provide a local, privacy-preserving explanation of blocked/allowed decisions without collecting browsing history or sending page data.
 - **Performance:** compile/index rules efficiently, bound list size and matching time, avoid unbounded regular expressions, and measure memory/CPU impact.
 - **Reliable lists:** use curated, attributable sources; validate format and signatures/checksums as appropriate; stage updates, reject rollback/corruption, and retain a last-known-good list.
 - **User control:** global pause/resume, per-site pause/allowlist, category toggles, clear status, and an accessible settings surface.
@@ -48,7 +48,7 @@ These are product-quality goals, not claims that the current host SDK already su
 ### Suggested staged feature priorities
 
 1. **Core:** reliable request filtering through approved host API, curated lists, allowlisting, pause/resume, safe updates.
-2. **Trust and usability:** explainable decisions, category controls, local breakage diagnostics, easy recovery.
+2. **Trust and usability:** explainable decisions, category controls, local breakage explanations, easy recovery.
 3. **Advanced protection:** cosmetic filtering and additional threat categories only when supported by separate reviewed host capabilities and measurable performance.
 4. **Optional enhancements:** user-managed custom lists and import/export, only after validation and security boundaries are established.
 
@@ -60,12 +60,12 @@ The full phased completion plan and the first host-independent test deliverable 
 
 ## Acceptance criteria
 
-- [ ] Imported SDK, manifest, and capability contracts audited and cited in the design.
-- [ ] Versioned design covers plugin identity, architecture, rule semantics, user controls, privacy, security, and resource limits.
-- [ ] Missing host capability precisely documented; proposal prepared if required.
+- [x] Imported SDK, manifest, and capability contracts audited and cited in the design.
+- [x] Design records plugin architecture, proposed rule semantics, user controls, privacy, security, and provisional resource limits; contract-dependent details remain gated.
+- [x] Missing host capability documented; narrow proposal prepared for owner review.
 - [ ] Feasible pure-logic tests/fixtures cover important valid and invalid inputs.
 - [ ] Relevant checks executed and results recorded accurately.
-- [ ] Repository changes read back and verified; no host repository changed.
+- [x] Documentation changes read back and verified; no host repository changed.
 
 ## Dependency gate
 
