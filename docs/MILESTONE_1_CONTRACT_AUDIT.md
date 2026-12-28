@@ -18,7 +18,7 @@ Primary evidence:
 - [`package.json`](../package.json) and [`tsconfig.sdk.json`](../tsconfig.sdk.json) — currently wired scripts/workspaces and SDK typecheck scope.
 - [`docs/AD_BLOCKER_SCOPE.md`](AD_BLOCKER_SCOPE.md) and [`docs/MILESTONE_1.md`](MILESTONE_1.md) — existing scope and approval gates.
 
-The manifest schema refers to `docs/contracts/PLUGIN_HOST_CONTRACT.md` in the SYNTAX host repository for semantic archive checks. That host contract is not present in this standalone repository, and this audit does not modify or assume its contents.
+The manifest schema refers to `docs/contracts/PLUGIN_HOST_CONTRACT.md` in the SYNTAX host repository for semantic archive checks. That authoritative host document and its companion catalogue/package/protocol specifications were read from `PeareMichael/Syntax` in read-only mode. They are not copied into this standalone repository, and no host-repository files were changed. Their current status is draft, not accepted implementation approval.
 
 ## 2. SDK and capability audit
 
@@ -208,3 +208,30 @@ These targets do not override the manifest's separate archive/file-size limits o
 No source code or runtime behaviour was changed by this document. No test command was executed as part of this documentation-only audit. The configured `npm test` command is known from `package.json`, but its result remains unverified in this turn.
 
 This audit is evidence of repository contents only. It is not evidence of a working blocker, package validity, host API availability, installability, or browser-level filtering.
+
+
+## 12. Read-only cross-check against the current SYNTAX host contracts
+
+The host-owned documents were read directly from `PeareMichael/Syntax` (branch `main`). This is read-only evidence; no host files were changed.
+
+- [`docs/contracts/PLUGIN_HOST_CONTRACT.md`](https://github.com/PeareMichael/Syntax/blob/main/docs/contracts/PLUGIN_HOST_CONTRACT.md), blob `e4442b50ce3bb82914d82b1185fcd47a2fc88952`: contract `0.1.0-draft`, explicitly pending owner acceptance, threat review and Android runtime proof. It says the documents are authoritative for host behaviour, but also says the draft does not claim an implemented runtime/API/installer.
+- [`docs/contracts/PLUGIN_CAPABILITY_CATALOGUE.md`](https://github.com/PeareMichael/Syntax/blob/main/docs/contracts/PLUGIN_CAPABILITY_CATALOGUE.md), blob `3975c395f16e9177cc5d0bf4e0c3b440ead0eccb`: closed draft allowlist of exactly three capabilities: `ui.panel.present`, `storage.private`, and `health.summary.read`. It explicitly says no general network, filesystem, downloads, tabs, browsing history, cookies, page DOM, clipboard, background execution, shell or native-code capability is defined. This confirms that request interception and cosmetic page filtering are unavailable in the current draft contract.
+- [`docs/contracts/PLUGIN_PACKAGE_SPECIFICATION.md`](https://github.com/PeareMichael/Syntax/blob/main/docs/contracts/PLUGIN_PACKAGE_SPECIFICATION.md), blob `4981dbd19a8843ad4f44fc05f0da230c112d0785`: draft `syntax-plugin-zip/1` package profile, including ZIP admission rules, exact inventory, publisher statement, detached Ed25519 signature proposal, staging/activation transaction and rollback. It explicitly says publisher trust enrolment, key distribution, rotation, revocation and recovery remain to be specified. Its initial proposed ceilings are 25 MiB compressed package, 200 payload files, 5 MiB per file, 50 MiB expanded payload and 100:1 expansion ratio.
+- [`docs/contracts/PLUGIN_PROTOCOL.md`](https://github.com/PeareMichael/Syntax/blob/main/docs/contracts/PLUGIN_PROTOCOL.md), blob `0d78adc7923827e0ce3002c09487d01af06aeafd`: protocol `syntax.plugin/1`, draft host-mediated structured JSON transport, with ordering, bounded framing, cancellation and session isolation requirements.
+- [`schemas/plugin-manifest.schema.json`](https://github.com/PeareMichael/Syntax/blob/main/schemas/plugin-manifest.schema.json), blob `4be4bcb9272d2075a752eaebd40ebccddaac428e`: current host schema allows up to 200 file inventory entries.
+
+### 12.1 Important copied-schema drift
+
+The standalone imported copy at `schemas/plugin-manifest.schema.json` (blob `b840bf6d00a87a78e21b5163f8fd1096f1254233`) allows at most 61 file entries, while the current host schema allows 200. The rest of the imported copy must not be assumed to be byte-for-byte or semantically current merely because the filenames match. This discrepancy is recorded, not silently changed: the host contract is still draft and owner acceptance is pending. Before package implementation, the owner must decide whether to pin the plugin to a specific accepted contract snapshot or deliberately update the copied schema and fixtures.
+
+The host contract also defines the plugin UI panel as display-only in v1: its `actions` array must be empty. Therefore the current SDK panel method cannot be treated as an interactive settings/control surface.
+
+### 12.2 Lifecycle and updater conclusion
+
+The host draft describes a host-owned installation/update transaction: stage and validate the new package, require renewed consent for capability expansion, retain the old version/data until activation checks pass, and roll back on startup/health failure. This is a specification, not proof that an updater exists on a supported device. The SDK exposes only `lifecycle.update_pending` with a target version; it does not expose update checking, downloads, signature verification, staging, activation or rollback methods.
+
+### 12.3 Capability and implementation gate
+
+The capability catalogue's explicit absence list means the Ad Blocker cannot currently implement effective network/request blocking or page-element hiding through the documented v1 plugin contract. The host contract and catalogue are themselves draft and unaccepted. The next safe path is a narrow host API proposal for owner review; it is not permission to modify the host repository or to add an invented capability to this plugin manifest.
+
+The imported SDK contains an extra diagnostics-report capability that is not in the current three-item host catalogue. That capability is outside this project and must not be used. The Ad Blocker must not rely on it or carry diagnostics-specific functionality into its implementation.
