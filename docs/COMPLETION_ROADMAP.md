@@ -2,7 +2,7 @@
 
 **Repository:** `PeareMichael/Syntax-add-blocker-plugin`  
 **Branch:** `main`  
-**Roadmap status:** Planned; implementation not yet started  
+**Roadmap status:** Planned; Milestone 1 contract/design audits in progress; functional implementation not started  
 **Scope:** Standalone external Ad Blocker plugin. No host-repository changes are included.
 
 ## Product completion definition
