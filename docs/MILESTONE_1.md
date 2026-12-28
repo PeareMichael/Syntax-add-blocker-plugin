@@ -29,6 +29,29 @@ Prepare a complete, security-conscious foundation for the standalone SYNTAX Ad B
 - Do not collect or transmit browsing data by default.
 - Do not claim blocking, installability, publisher trust, or runtime compatibility until each is independently verified.
 
+
+## Quality improvements to design for
+
+These are product-quality goals, not claims that the current host SDK already supports them. Each must be checked against the real host contract before implementation.
+
+- **Layered protection:** support network/request rules first where a reviewed host API permits it; consider cosmetic element hiding only through a separately scoped, host-approved API.
+- **Tracker protection:** distinguish advertising, tracking, analytics, and malware/phishing threat categories so users can choose protection levels.
+- **First-party safety:** include conservative exceptions and clear per-site allowlisting; make it easy to see why a rule matched and undo a breakage.
+- **Breakage diagnostics:** provide a local, privacy-preserving explanation of blocked/allowed decisions without collecting browsing history or sending page data.
+- **Performance:** compile/index rules efficiently, bound list size and matching time, avoid unbounded regular expressions, and measure memory/CPU impact.
+- **Reliable lists:** use curated, attributable sources; validate format and signatures/checksums as appropriate; stage updates, reject rollback/corruption, and retain a last-known-good list.
+- **User control:** global pause/resume, per-site pause/allowlist, category toggles, clear status, and an accessible settings surface.
+- **Safe defaults:** fail open for uncertain or malformed rules rather than breaking ordinary browsing; never weaken the host sandbox.
+- **Test quality:** add positive and negative fixtures, false-positive regressions, adversarial malformed inputs, performance ceilings, and deterministic repeatable tests.
+- **Maintainability:** version the rule format and configuration, document migration behaviour, and keep filter engine logic independent from host adapters.
+
+### Suggested staged feature priorities
+
+1. **Core:** reliable request filtering through approved host API, curated lists, allowlisting, pause/resume, safe updates.
+2. **Trust and usability:** explainable decisions, category controls, local breakage diagnostics, easy recovery.
+3. **Advanced protection:** cosmetic filtering and additional threat categories only when supported by separate reviewed host capabilities and measurable performance.
+4. **Optional enhancements:** user-managed custom lists and import/export, only after validation and security boundaries are established.
+
 ## Acceptance criteria
 
 - [ ] Imported SDK, manifest, and capability contracts audited and cited in the design.
